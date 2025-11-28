@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Panduan Medis Semanis 3.0</title>
+    
+    <!-- Tailwind CSS untuk tampilan cantik -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel untuk menerjemahkan kode React di browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- FONT POPPINS DARI GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Mengaplikasikan Font Poppins ke seluruh body */
+        body { 
+            -webkit-tap-highlight-color: transparent; 
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* Animasi Custom */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-slow { animation: bounce-slow 2s infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- ICONS (SVG Manual agar tidak perlu install library) ---
+        const Icons = {
+            Heart: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>,
+            Wind: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>,
+            Droplet: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.74A17.16 17.16 0 0 0 12 3v0a17.16 17.16 0 0 0-5 3.26C4.9 8.1 4 10 4 13a7 7 0 0 0 7 7Z"/></svg>,
+            Zap: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+            Thermometer: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>,
+            Activity: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>,
+            Shield: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+            AlertCircle: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+            Stethoscope: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>,
+            ChevronRight: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m9 18 6-6-6-6"/></svg>,
+            CheckCircle: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+            Phone: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+            Flame: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>,
+            Snowflake: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M2 12h20"/><path d="M12 2v20"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>,
+            Vibrate: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M2 8l2 2-2 2 2 2-2 2"/><path d="M22 8l-2 2 2 2-2 2 2 2"/><rect x="8" y="5" width="8" height="14" rx="1"/></svg>,
+            Eye: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>,
+            EyeOff: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7c2.29 0 4.19-.81 5.74-2.02"/><line x1="2" y1="2" x2="22" y2="22"/></svg>,
+            XCircle: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>,
+            Bone: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>,
+            Sun: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>,
+            Lock: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
+            Nose: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M10 6a3 3 0 0 0-3 3v4a4 4 0 0 0 3 4c2 0 3-1 3-1s1 1 3 1a4 4 0 0 0 3-4"/><circle cx="12" cy="18" r="1.5" fill="currentColor" /></svg>,
+            Stomach: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M8 3c-2 0-3 2-3 5v4c0 4 3 7 7 7 3 0 6-2 6-5V8c0-3-2-5-5-5h-1a2 2 0 0 0-2 2v2"/><path d="M8 3v2" /></svg>
+        };
+
+        // --- MAIN APP COMPONENT ---
+        const { useState, useEffect } = React;
+
+        function SemanisMedicalGuide() {
+            const [activeTab, setActiveTab] = useState('home');
+            const [showSplash, setShowSplash] = useState(true);
+
+            useEffect(() => {
+                const timer = setTimeout(() => setShowSplash(false), 2500);
+                return () => clearTimeout(timer);
+            }, []);
+
+            const themeColors = {
+                primary: 'bg-rose-500',
+                primaryLight: 'bg-rose-100',
+                primaryText: 'text-rose-600',
+                secondary: 'bg-teal-500',
+                bg: 'bg-slate-50',
+                card: 'bg-white',
+            };
+
+            const emergencyProcedures = [
+                {
+                    id: 'pingsan',
+                    title: 'Pingsan (Syncope)',
+                    Icon: Icons.EyeOff, // Simbol Blackout
+                    color: 'bg-slate-200 text-slate-700',
+                    symptoms: ['Pandangan berkunang-kunang', 'Keringat dingin', 'Lemas & menguap', 'Hilang respon'],
+                    action: [
+                        'Bawa ke tempat teduh & aman.',
+                        'Baringkan, tinggikan kaki 20-30cm (agar darah ke otak).',
+                        'Longgarkan pakaian (kerah, ikat pinggang).',
+                        'Cek respon (ASNT: Awas, Suara, Nyeri, Tidak Respon).',
+                        'Beri wewangian menyengat jika perlu.',
+                        'JANGAN beri minum saat belum sadar penuh!'
+                    ]
+                },
+                {
+                    id: 'kejang',
+                    title: 'Kejang (Seizure)',
+                    Icon: Icons.Vibrate, // Simbol Getaran
+                    color: 'bg-indigo-100 text-indigo-600',
+                    symptoms: ['Otot kaku/kelojotan', 'Mata mendelik', 'Mulut berbusa/terkunci', 'Tidak sadar'],
+                    action: [
+                        'JANGAN panik & jangan lawan gerakan pasien.', // Korban -> Pasien
+                        'Hubungi Emergency Call segera.',
+                        'Jauhkan benda berbahaya dari sekitar.',
+                        'Lindungi kepala dengan bantal/jaket.',
+                        'JANGAN masukkan sendok/jari ke mulut!',
+                        'Setelah kejang berhenti, miringkan tubuh (posisi pemulihan).'
+                    ]
+                },
+                {
+                    id: 'sesak',
+                    title: 'Sesak Nafas/Asma',
+                    Icon: Icons.Wind,
+                    color: 'bg-sky-100 text-sky-600',
+                    symptoms: ['Nafas berbunyi (mengi)', 'Nafas cepat & pendek', 'Gelisah/Panik', 'Sulit bicara kalimat utuh'],
+                    action: [
+                        'Bawa ke tempat tenang dengan udara segar.',
+                        'Dudukkan pasien dengan nyaman (setengah duduk).',
+                        'Longgarkan pakaian ketat (kerah/ikat pinggang).',
+                        'Bantu gunakan inhaler/obat semprot jika pasien punya.',
+                        'Izin terlebih dahulu kepada pasien untuk memberikan oxycan bila pasien tidak membawa obat pribadi.', 
+                        'Bimbing nafas perlahan. Hubungi Emergency jika bibir membiru.'
+                    ]
+                },
+                {
+                    id: 'hipotermia',
+                    title: 'Kedinginan/Hipotermia',
+                    Icon: Icons.Snowflake,
+                    color: 'bg-cyan-100 text-cyan-600',
+                    symptoms: ['Menggigil hebat', 'Kulit pucat & dingin', 'Bicara meracau/bingung', 'Mengantuk'],
+                    action: [
+                        'Bawa ke tempat hangat & kering.',
+                        'Ganti pakaian basah dengan yang kering.',
+                        'Selimuti tubuh (termasuk kepala).',
+                        'Beri minuman hangat & manis (jika sadar).',
+                        'Beri kompres panas kering di lipatan tubuh pasien (ketiak/paha).', // Korban -> Pasien
+                        'JANGAN memijat/menggosok tubuh terlalu keras.'
+                    ]
+                },
+                {
+                    id: 'mimisan',
+                    title: 'Mimisan (Epistaxis)',
+                    Icon: Icons.Nose, // Simbol Hidung
+                    color: 'bg-pink-100 text-pink-600',
+                    symptoms: ['Darah menetes/mengalir dari lubang hidung'],
+                    action: [
+                        'Duduk tegak, condongkan tubuh ke depan (JANGAN mendongak!).',
+                        'Pencet cuping hidung (bagian lunak) selama 5-10 menit.',
+                        'Bernafaslah lewat mulut.',
+                        'Kompres dingin di pangkal hidung/tengkuk.',
+                        'Setelah berhenti, jangan buang ingus/korek hidung.'
+                    ]
+                },
+                {
+                    id: 'luka',
+                    title: 'Luka & Perdarahan',
+                    Icon: Icons.Droplet,
+                    color: 'bg-red-100 text-red-600',
+                    symptoms: ['Terbuka (lecet/robek)', 'Memar', 'Perdarahan aktif'],
+                    action: [
+                        'Pakai APD (Sarung tangan)!',
+                        'Tekan Langsung (Direct Pressure) pada sumber darah dengan kassa steril.',
+                        'Tinggikan (Elevation) bagian luka lebih tinggi dari jantung.',
+                        'Bersihkan area sekitar luka dengan antiseptik/air mengalir.',
+                        'Tutup luka dengan plester/perban.',
+                        'Jika darah tembus, tumpuk kassa lagi (jangan dibuka).'
+                    ]
+                },
+                {
+                    id: 'luka_bakar',
+                    title: 'Luka Bakar',
+                    Icon: Icons.Flame,
+                    color: 'bg-orange-100 text-orange-600',
+                    symptoms: ['Kulit merah/melepuh', 'Perih panas', 'Kulit mengelupas'],
+                    action: [
+                        'Siram air mengalir (kran) min. 20 menit.',
+                        'JANGAN pakai air es, odol, mentega, atau kecap!',
+                        'Lepaskan jam tangan/cincin sebelum bengkak.',
+                        'Tutup dengan kassa steril atau plastik wrap bersih.',
+                        'Jangan pecahkan gelembung luka.',
+                        'Bawa ke RS jika luka luas atau di wajah.'
+                    ]
+                },
+                {
+                    id: 'maag',
+                    title: 'Maag/Asam Lambung',
+                    Icon: Icons.Stomach, // Simbol Lambung
+                    color: 'bg-yellow-100 text-yellow-600',
+                    symptoms: ['Nyeri ulu hati', 'Mual/Muntah', 'Keringat dingin', 'Pucat'],
+                    action: [
+                        'Istirahatkan pasien dalam posisi duduk/setengah duduk.',
+                        'Beri air hangat sedikit demi sedikit.',
+                        'Berikan obat antasida (jika ada persetujuan/bawaan pasien).',
+                        'Kompres hangat di bagian perut.',
+                        'Hindari makan pedas/asam sementara.'
+                    ]
+                },
+                {
+                    id: 'kram',
+                    title: 'Kram Otot',
+                    Icon: Icons.Zap, // Simbol Petir (Zap)
+                    color: 'bg-lime-100 text-lime-600',
+                    symptoms: ['Nyeri tajam mendadak pada otot', 'Otot teraba keras/kaku', 'Sulit digerakkan'],
+                    action: [
+                        'Istirahatkan bagian yang kram.',
+                        'Regangkan otot (stretching) perlahan ke arah berlawanan.',
+                        'Pijat lembut area yang kram.',
+                        'Kompres hangat untuk merilekskan otot, atau dingin jika nyeri tajam.',
+                        'Beri minum air mineral atau elektrolit.'
+                    ]
+                },
+                {
+                    id: 'panas',
+                    title: 'Kelelahan Panas',
+                    Icon: Icons.Sun, // Simbol Matahari
+                    color: 'bg-rose-100 text-rose-600',
+                    symptoms: ['Kulit pucat & dingin', 'Nadi cepat tapi lemah', 'Pusing', 'Haus berlebih'],
+                    action: [
+                        'Pindahkan ke tempat sejuk (AC/Kipas).',
+                        'Longgarkan pakaian.',
+                        'Kompres dingin di leher, ketiak, dan lipatan paha.',
+                        'Beri minum air mineral/elektrolit (sedikit-sedikit).',
+                        'Kipas-kipas tubuh pasien.' // Korban -> Pasien
+                    ]
+                },
+                {
+                    id: 'kelilipan',
+                    title: 'Kelilipan',
+                    Icon: Icons.Eye,
+                    color: 'bg-emerald-100 text-emerald-600',
+                    symptoms: ['Mata perih/berair', 'Kemerahan', 'Terasa ada yang mengganjal', 'Sering berkedip'],
+                    action: [
+                        'JANGAN dikucek! Bisa melukai kornea.',
+                        'Miringkan kepala pasien sesuai mata yang kelilipan dan dialiri air bersih sambil berkedip-kedip.', // Korban -> Pasien
+                        'Bisa gunakan obat tetes mata untuk membilas.',
+                        'Jika benda menancap/logam, JANGAN diambil. Tutup mata & rujuk ke RS.'
+                    ]
+                },
+                {
+                    id: 'tersedak',
+                    title: 'Tersedak (Choking)',
+                    Icon: Icons.XCircle, // Simbol Sumbatan
+                    color: 'bg-fuchsia-100 text-fuchsia-600',
+                    symptoms: ['Memegang leher', 'Tidak bisa bicara/batuk/nafas', 'Wajah memerah lalu membiru'],
+                    action: [
+                        'Condongkan badan pasien ke depan, jika bisa batuk suruh batuk keras.', // Korban -> Pasien
+                        'Jika TIDAK bisa nafas: Lakukan 5x Tepukan Punggung (Back Blows).',
+                        'Jika gagal: Lakukan 5x Hentakan Perut (Heimlich Maneuver).',
+                        'Posisi penolong di belakang pasien, tekan ulu hati ke arah dalam & atas.', // Korban -> Pasien
+                        'Ulangi siklus sampai benda keluar atau pasien pingsan.' // Korban -> Pasien
+                    ]
+                },
+                {
+                    id: 'cedera',
+                    title: 'Keseleo/Terkilir',
+                    Icon: Icons.Activity,
+                    color: 'bg-purple-100 text-purple-600',
+                    symptoms: ['Bengkak', 'Nyeri saat digerakkan', 'Memar/kebiruan'],
+                    action: [
+                        'R (Rest): Istirahatkan bagian yang sakit.',
+                        'I (Ice): Kompres es (dibungkus kain) 10-15 menit.',
+                        'C (Compression): Balut tekan dengan perban elastis (jangan terlalu ketat).',
+                        'E (Elevation): Tinggikan bagian cedera.',
+                        'Rujuk jika bentuk tulang berubah aneh.'
+                    ]
+                },
+                {
+                    id: 'patah_tulang',
+                    title: 'Patah Tulang (Fraktur)',
+                    Icon: Icons.Bone,
+                    color: 'bg-stone-100 text-stone-600',
+                    symptoms: ['Nyeri hebat & bengkak', 'Perubahan bentuk (bengkok)', 'Bunyi gemeretak', 'Sulit digerakkan'],
+                    action: [
+                        'JANGAN gerakkan bagian yang cedera sembarangan.',
+                        'Atasi perdarahan jika ada luka terbuka (tutup kassa).',
+                        'Lakukan pembidaian (pasang spalk) melewati 2 sendi.',
+                        'Jika tidak ada bidai, ikat ke tubuh (gendong lengan / ikat kaki ke kaki sehat).',
+                        'Segera hubungi Emergency/Rujuk ke RS.'
+                    ]
+                }
+            ];
+
+            const Splash = () => (
+                <div className="fixed inset-0 bg-rose-500 z-50 flex flex-col items-center justify-center text-white transition-opacity duration-500 ease-out">
+                    <div className="animate-bounce mb-4">
+                        <Icons.Heart size={80} fill="white" />
+                    </div>
+                    <h1 className="text-4xl font-bold tracking-wider mb-2 text-center">SEMANIS 3.0</h1>
+                    <p className="text-xl font-light">Medical Division Guide</p>
+                    <div className="mt-8 animate-pulse text-sm">Loading modules...</div>
+                </div>
+            );
+
+            const Home = () => (
+                <div className="space-y-6 pb-20 p-4">
+                    <div className="bg-gradient-to-r from-rose-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                        <div className="absolute top-0 right-0 opacity-20 transform translate-x-4 -translate-y-4">
+                            <Icons.Heart size={120} fill="white" />
+                        </div>
+                        <h2 className="text-2xl font-bold mb-1">Halo, Semanis 3.0!</h2>
+                        <p className="opacity-90 text-sm mb-4">Sigap, tepat, dan tetap manis menolong sesama.</p>
+                        <div className="flex gap-2">
+                            <div className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                                <Icons.Shield size={12} /> Safety First
+                            </div>
+                            <div className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                                <Icons.Activity size={12} /> Cepat Tepat
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="text-lg font-bold text-slate-700 mb-3 flex items-center gap-2">
+                            <Icons.AlertCircle size={20} className="text-rose-500" />
+                            Panduan Cepat (Quick Action)
+                        </h3>
+                        <div className="grid grid-cols-2 gap-3">
+                            {emergencyProcedures.map((item) => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => setActiveTab(item.id)}
+                                    className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-all active:scale-95 text-left group relative overflow-hidden"
+                                >
+                                    <div className={`absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition-opacity ${item.color.split(' ')[1]}`}>
+                                        <item.Icon />
+                                    </div>
+                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-3 ${item.color}`}>
+                                        <item.Icon size={24} />
+                                    </div>
+                                    <h4 className="font-bold text-slate-700 text-sm leading-tight">{item.title}</h4>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                        <h3 className="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
+                            <Icons.Stethoscope size={20} className="text-teal-500" />
+                            Penilaian Respon (ASNT)
+                        </h3>
+                        <div className="space-y-3">
+                            {[
+                                { l: 'A', t: 'Awas (Alert)', d: 'Pasien sadar, bisa bicara & orientasi baik.', c: 'bg-green-100 text-green-700' }, // Korban -> Pasien
+                                { l: 'S', t: 'Suara (Voice)', d: 'Merespon hanya jika dipanggil/mendengar suara.', c: 'bg-yellow-100 text-yellow-700' },
+                                { l: 'N', t: 'Nyeri (Pain)', d: 'Merespon hanya jika diberi rangsang nyeri (cubit).', c: 'bg-orange-100 text-orange-700' },
+                                { l: 'T', t: 'Tidak Respon', d: 'Tidak ada respon sama sekali. Segera panggil bantuan!', c: 'bg-red-100 text-red-700' }
+                            ].map((row, i) => (
+                                <div key={i} className="flex items-start gap-3">
+                                    <div className={`${row.c} font-bold w-8 h-8 rounded-lg flex items-center justify-center shrink-0`}>{row.l}</div>
+                                    <div>
+                                        <p className="font-bold text-slate-700">{row.t}</p>
+                                        <p className="text-xs text-slate-500">{row.d}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const DetailPage = ({ item }) => (
+                <div className="min-h-screen bg-slate-50 pb-20">
+                    <div className="bg-white p-4 sticky top-0 z-10 shadow-sm flex items-center gap-3">
+                        <button onClick={() => setActiveTab('home')} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+                            <Icons.ChevronRight className="transform rotate-180 text-slate-600" />
+                        </button>
+                        <h2 className="font-bold text-lg text-slate-800">{item.title}</h2>
+                    </div>
+
+                    <div className="p-5 space-y-6">
+                        <div className="flex justify-center py-4">
+                            <div className={`w-20 h-20 rounded-full flex items-center justify-center ${item.color} shadow-lg ring-4 ring-white`}>
+                                <item.Icon size={40} />
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Gejala & Tanda</h3>
+                            <ul className="space-y-2">
+                                {item.symptoms.map((sym, idx) => (
+                                    <li key={idx} className="flex items-center gap-2 text-slate-700 text-sm">
+                                        <Icons.AlertCircle size={16} className="text-amber-500 shrink-0" />
+                                        {sym}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Penanganan (Action)</h3>
+                            <div className="space-y-4">
+                                {item.action.map((act, idx) => (
+                                    <div key={idx} className="flex gap-3">
+                                        <div className="w-6 h-6 rounded-full bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                            {idx + 1}
+                                        </div>
+                                        <p className="text-slate-700 text-sm leading-relaxed">{act}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex gap-3 items-start">
+                            <Icons.CheckCircle size={20} className="text-blue-500 shrink-0 mt-0.5" />
+                            <p className="text-xs text-blue-700">
+                                Selalu catat jam kejadian dan tindakan yang sudah dilakukan untuk laporan ke Koordinator Medis.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const activeItem = emergencyProcedures.find(item => item.id === activeTab);
+
+            return (
+                <div className="max-w-md mx-auto min-h-screen bg-slate-50 relative shadow-2xl">
+                    {showSplash && <Splash />}
+                    {!showSplash && (activeTab === 'home' ? <Home /> : <DetailPage item={activeItem} />)}
+                    
+                    <div className="fixed bottom-6 right-6 z-20">
+                        <a href="tel:02518253629" className="bg-rose-600 hover:bg-rose-700 text-white p-4 rounded-full shadow-lg shadow-rose-300 transition-transform hover:scale-105 active:scale-95 flex items-center gap-2 animate-bounce-slow decoration-transparent no-underline">
+                            <Icons.Phone size={24} />
+                            <span className="font-bold pr-1">Emergency Call</span>
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<SemanisMedicalGuide />);
+    </script>
+</body>
+</html>
